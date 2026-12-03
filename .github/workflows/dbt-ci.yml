@@ -46,5 +46,8 @@ jobs:
       - name: Run dbt debug
         run: dbt debug --target ci
 
+      - name: Run seed
+        run: dbt seed --target ci --no-partial-parse        
+
       - name: Run dbt
         run: dbt build --target ci --no-partial-parse
