@@ -1,6 +1,22 @@
 version: 2
 
 models:
+
+  - name: stg_token_transfers
+    columns:
+      - name: transaction_hash
+        data_tests:
+          - relationships:
+              to: ref('stg_transactions')
+              field: hash
+
+  - name: stg_transactions_enriched
+    columns:
+      - name: value
+        data_tests:
+          - assert_value_amount_positive:
+              field: block_number
+
   - name: stg_transactions
     description: Transactions in the Ethereum Blockchain
     columns: 
@@ -10,7 +26,16 @@ models:
           identifier of each transaction in the Ethereum Blockchain
         data_tests:
           - unique
-          - not_null
+          - not_null     
+          - relationships:
+              to: ref('stg_token_transfers')
+              field: transaction_hash     
+              severity: warn
+              config:
+                store_failures: true
+                store_failures_as: table
+                where: date > current_date - 25
+
 
   - name: stablecoin_activity_per_day
     latest_version: 1
@@ -32,6 +57,9 @@ models:
       - name: type
         data_type: varchar
         description: ""
+        data_tests:
+          - accepted_values:
+              values: ['Hybrid', 'Fiat-backed', 'Crypto-backed']
 
       - name: symbol
         data_type: varchar
@@ -54,3 +82,48 @@ models:
           - include: all
             exclude: [token_address,symbol]
 
+## unit tests =============================================================================
+
+unit_tests:
+  # - name: test_is_valid_email_address
+  #   description: "Check my is_valid_email_address logic captures all known edge cases - emails without ., emails without @, and emails from invalid domains."
+  #   model: dim_customers
+  #   given:
+  #     - input: ref('stg_customers')
+  #       format: dict
+  #       rows:
+  #         - {email: cool@example.com,    email_top_level_domain: example.com}
+  #         - {email: cool@unknown.com,    email_top_level_domain: unknown.com}
+  #         - {email: badgmail.com,        email_top_level_domain: gmail.com}
+  #         - {email: missingdot@gmailcom, email_top_level_domain: gmail.com}
+  #     - input: ref('top_level_email_domains')
+  #       format: dict
+  #       rows:
+  #         - {tld: example.com}
+  #         - {tld: gmail.com}
+  #   expect:
+  #     format: dict
+  #     rows:
+  #       - {email: cool@example.com,    is_valid_email_address: true}
+  #       - {email: cool@unknown.com,    is_valid_email_address: false}
+  #       - {email: badgmail.com,        is_valid_email_address: false}
+  #       - {email: missingdot@gmailcom, is_valid_email_address: false}
+
+  - name: test_is_valid_transaction_category_breakdown
+    model: stg_transactions_enriched
+    overrides:
+      macros:
+        # unit test this model in "full refresh" mode
+        is_incremental: false 
+    given:
+      - input: ref('stg_transactions')
+        rows:
+          - {receipt_contract_address: 'bla'}
+
+      - input: ref('stg_token_transfers')
+        rows:
+          - {transaction_hash: 'bla'}
+
+    expect:
+      rows:
+        - {transaction_category: 'contract_creation'}
