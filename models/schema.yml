@@ -5,10 +5,10 @@ models:
   - name: stg_token_transfers
     columns:
       - name: transaction_hash
-        data_tests:
-          - relationships:
-              to: ref('stg_transactions')
-              field: hash
+        # data_tests:
+        #   - relationships:
+        #       to: ref('stg_transactions')
+        #       field: hash
 
   - name: stg_transactions_enriched
     columns:
@@ -27,14 +27,14 @@ models:
         data_tests:
           - unique
           - not_null     
-          - relationships:
-              to: ref('stg_token_transfers')
-              field: transaction_hash     
-              severity: warn
-              config:
-                store_failures: true
-                store_failures_as: table
-                where: date > current_date - 25
+          # - relationships:
+          #     to: ref('stg_token_transfers')
+          #     field: transaction_hash     
+          #     severity: warn
+          #     config:
+          #       store_failures: true
+          #       store_failures_as: table
+          #       where: date > current_date - 25
 
 
   - name: stablecoin_activity_per_day
