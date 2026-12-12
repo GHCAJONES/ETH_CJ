@@ -127,3 +127,18 @@ unit_tests:
     expect:
       rows:
         - {transaction_category: 'contract_creation'}
+
+
+
+exposures:
+
+  - name: eth_activity_per_day
+    type: dashboard
+
+    depends_on:
+      - ref('stg_transactions_enriched')
+
+    owner:
+      name: Craig Jones
+      email: your_email@udemy.com
+
