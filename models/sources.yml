@@ -11,6 +11,10 @@ sources:
     
     tables:
       - name: contracts
+        freshness: 
+          warn_after: {count: 12, period: hour}
+          error_after: {count: 40, period: day}
+        loaded_at_field: to_timestamp(date) 
       - name: token_transfers
       - name: transactions
 

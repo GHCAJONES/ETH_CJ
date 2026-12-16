@@ -24,7 +24,7 @@ models:
         description: >
           This is a very long multi-line description about the unique
           identifier of each transaction in the Ethereum Blockchain
-        data_tests:
+        tests:
           - unique
           - not_null     
           # - relationships:
@@ -130,15 +130,15 @@ unit_tests:
 
 
 
-exposures:
+# exposures:
 
-  - name: eth_activity_per_day
-    type: dashboard
+#   - name: eth_activity_per_day
+#     type: dashboard
 
-    depends_on:
-      - ref('stg_transactions_enriched')
+#     depends_on:
+#       - ref('stg_transactions_enriched')
 
-    owner:
-      name: Craig Jones
-      email: your_email@udemy.com
+#     owner:
+#       name: Craig Jones
+#       email: your_email@udemy.com
 
